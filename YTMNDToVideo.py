@@ -3,21 +3,18 @@ import json
 import re
 import subprocess
 import tempfile
-import urllib.request
+from curl_cffi import requests
 
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
+session = requests.Session(impersonate="chrome")
+
 
 def download_url(url):
-    request = urllib.request.Request(
-        url,
-        headers={"User-Agent": "Mozilla/5.0"}
-    )
-
-    with urllib.request.urlopen(request) as response:
-        return response.read()
-
+    response = session.get(url, timeout=30)
+    response.raise_for_status()
+    return response.content
 
 def get_info_url(html, page_url):
     match = re.search(
